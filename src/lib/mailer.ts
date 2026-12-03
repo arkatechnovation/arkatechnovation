@@ -1,4 +1,5 @@
-import nodemailer from 'nodemailer';
+import nodemailer, { type Transporter } from 'nodemailer';
+import type SMTPTransport from 'nodemailer/lib/smtp-transport';
 import { buildEmailTemplate, type FormSubmissionPayload } from './email-templates';
 
 /**
@@ -6,7 +7,11 @@ import { buildEmailTemplate, type FormSubmissionPayload } from './email-template
  * Default: info@arkatechnovation.com
  * Can be overridden via NOTIFICATION_EMAIL environment variable.
  */
-export const TARGET_EMAIL = process.env.NOTIFICATION_EMAIL || 'info@arkatechnovation.com';
+export function getTargetEmail(): string {
+  return process.env.NOTIFICATION_EMAIL?.trim() || 'info@arkatechnovation.com';
+}
+
+export const TARGET_EMAIL = getTargetEmail();
 
 export interface SendResult {
   success: boolean;
@@ -16,41 +21,64 @@ export interface SendResult {
   error?: string;
 }
 
-/**
- * Creates the appropriate nodemailer transporter based on environment
- */
-async function getTransporter() {
-  const host = process.env.SMTP_HOST;
-  const user = process.env.SMTP_USER;
-  const pass = process.env.SMTP_PASS;
-  const port = process.env.SMTP_PORT ? parseInt(process.env.SMTP_PORT, 10) : 465;
-  const secure = process.env.SMTP_SECURE === 'true' || port === 465;
+interface TransporterBundle {
+  transporter: Transporter<SMTPTransport.SentMessageInfo | any>;
+  isTest: boolean;
+  from: string;
+  mode: 'smtp' | 'gmail' | 'ethereal' | 'json';
+}
 
-  // 1. Live SMTP credentials provided (Gmail, Hostinger, Zoho, Brevo, AWS SES, etc.)
+/**
+ * Creates the appropriate nodemailer transporter based on environment variables.
+ */
+async function getTransporter(): Promise<TransporterBundle> {
+  const host = process.env.SMTP_HOST?.trim();
+  const user = process.env.SMTP_USER?.trim();
+  const pass = process.env.SMTP_PASS;
+  const parsedPort = process.env.SMTP_PORT ? parseInt(process.env.SMTP_PORT, 10) : 465;
+  const port = Number.isFinite(parsedPort) ? parsedPort : 465;
+  const secure =
+    process.env.SMTP_SECURE !== undefined
+      ? process.env.SMTP_SECURE.trim().toLowerCase() === 'true'
+      : port === 465;
+
+  // 1. Live SMTP credentials provided (ARKA Private Mail, cPanel, Hostinger, Zoho, Brevo, AWS SES, etc.)
   if (host && user && pass) {
+    const fromName = process.env.SMTP_FROM_NAME?.trim() || 'ARKA Technovation';
     return {
       transporter: nodemailer.createTransport({
         host,
         port,
         secure,
         auth: { user, pass },
+        connectionTimeout: 10000,
+        greetingTimeout: 10000,
+        socketTimeout: 20000,
+        tls: {
+          minVersion: 'TLSv1.2',
+        },
       }),
       isTest: false,
-      from: process.env.SMTP_FROM || `"${process.env.SMTP_FROM_NAME || 'ARKA Technovation'}" <${user}>`,
+      from: process.env.SMTP_FROM?.trim() || `"${fromName}" <${user}>`,
+      mode: 'smtp',
     };
   }
 
   // 2. Gmail service shortcut (if GMAIL_USER and GMAIL_APP_PASSWORD are provided)
-  const gmailUser = process.env.GMAIL_USER;
+  const gmailUser = process.env.GMAIL_USER?.trim();
   const gmailPass = process.env.GMAIL_APP_PASSWORD;
   if (gmailUser && gmailPass) {
     return {
       transporter: nodemailer.createTransport({
         service: 'gmail',
         auth: { user: gmailUser, pass: gmailPass },
+        connectionTimeout: 10000,
+        greetingTimeout: 10000,
+        socketTimeout: 20000,
       }),
       isTest: false,
       from: `"ARKA Technovation" <${gmailUser}>`,
+      mode: 'gmail',
     };
   }
 
@@ -67,9 +95,13 @@ async function getTransporter() {
           user: testAccount.user,
           pass: testAccount.pass,
         },
+        connectionTimeout: 10000,
+        greetingTimeout: 10000,
+        socketTimeout: 20000,
       }),
       isTest: true,
       from: `"ARKA Technovation Form Bot" <${testAccount.user}>`,
+      mode: 'ethereal',
     };
   } catch (err) {
     console.warn('[MAILER] Could not create Ethereal test account, using json transport:', err);
@@ -77,6 +109,33 @@ async function getTransporter() {
       transporter: nodemailer.createTransport({ jsonTransport: true }),
       isTest: true,
       from: '"ARKA Technovation" <info@arkatechnovation.com>',
+      mode: 'json',
+    };
+  }
+}
+
+/**
+ * Verifies the configured SMTP / mail transport handshake and authentication.
+ */
+export async function verifyMailerConnection(): Promise<{
+  verified: boolean;
+  mode: TransporterBundle['mode'];
+  from: string;
+  recipient: string;
+  error?: string;
+}> {
+  const recipient = getTargetEmail();
+  const { transporter, mode, from } = await getTransporter();
+  try {
+    await transporter.verify();
+    return { verified: true, mode, from, recipient };
+  } catch (error: any) {
+    return {
+      verified: false,
+      mode,
+      from,
+      recipient,
+      error: error?.message || 'SMTP verification failed',
     };
   }
 }
@@ -85,13 +144,14 @@ async function getTransporter() {
  * Dispatches a form submission email to TARGET_EMAIL
  */
 export async function sendFormEmail(payload: FormSubmissionPayload): Promise<SendResult> {
+  const recipient = getTargetEmail();
   try {
     const { subject, html, text } = buildEmailTemplate(payload);
     const { transporter, isTest, from } = await getTransporter();
 
     const mailOptions = {
       from,
-      to: TARGET_EMAIL,
+      to: recipient,
       replyTo: payload.email,
       subject,
       html,
@@ -104,7 +164,7 @@ export async function sendFormEmail(payload: FormSubmissionPayload): Promise<Sen
     if (isTest && info) {
       previewUrl = nodemailer.getTestMessageUrl(info) || undefined;
       console.log('────────────────────────────────────────────────────────────────────');
-      console.log(`[FORM SUBMISSION RECEIVED] -> Target: ${TARGET_EMAIL}`);
+      console.log(`[FORM SUBMISSION RECEIVED] -> Target: ${recipient}`);
       console.log(`Subject: ${subject}`);
       console.log(`From Client: ${payload.name} <${payload.email}>`);
       if (previewUrl) {
@@ -112,22 +172,21 @@ export async function sendFormEmail(payload: FormSubmissionPayload): Promise<Sen
       }
       console.log('────────────────────────────────────────────────────────────────────');
     } else {
-      console.log(`[FORM DISPATCH] Email successfully sent to ${TARGET_EMAIL} (Message ID: ${info.messageId})`);
+      console.log(`[FORM DISPATCH] Email successfully sent to ${recipient} (Message ID: ${info.messageId})`);
     }
 
     return {
       success: true,
       messageId: info.messageId,
       previewUrl,
-      recipient: TARGET_EMAIL,
+      recipient,
     };
   } catch (error: any) {
     console.error('[MAILER ERROR] Failed to send form email:', error);
     return {
       success: false,
-      recipient: TARGET_EMAIL,
+      recipient,
       error: error?.message || 'Failed to dispatch email',
     };
   }
 }
-

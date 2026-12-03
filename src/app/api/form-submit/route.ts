@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { sendFormEmail, TARGET_EMAIL } from '@/lib/mailer';
+import { sendFormEmail, getTargetEmail } from '@/lib/mailer';
 import type { FormSubmissionPayload } from '@/lib/email-templates';
 
 export async function POST(req: Request) {
@@ -64,7 +64,7 @@ export async function POST(req: Request) {
         {
           success: false,
           error: result.error || 'Failed to dispatch email.',
-          targetRecipient: TARGET_EMAIL,
+          targetRecipient: getTargetEmail(),
         },
         { status: 500 }
       );
@@ -88,12 +88,15 @@ export async function POST(req: Request) {
 
 // Support GET for testing health / configuration check
 export async function GET() {
+  const hasSmtpConfigured = Boolean(
+    process.env.SMTP_HOST?.trim() && process.env.SMTP_USER?.trim() && process.env.SMTP_PASS
+  );
   return NextResponse.json({
     status: 'online',
     endpoint: '/api/form-submit',
-    targetRecipient: TARGET_EMAIL,
+    targetRecipient: getTargetEmail(),
     supportedFormTypes: ['contact', 'career', 'news-pitch', 'service-audit', 'general'],
-    hasSmtpConfigured: Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS),
+    hasSmtpConfigured,
   });
 }
 

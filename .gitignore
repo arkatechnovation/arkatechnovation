@@ -13,6 +13,10 @@ dist-ssr/
 *.local
 *.tsbuildinfo
 
+# Environment files (keep .env.example tracked, never commit credentials)
+.env
+.env.*.local
+
 # Scratch, debug logs and temporary files
 scratch/
 *.zip
