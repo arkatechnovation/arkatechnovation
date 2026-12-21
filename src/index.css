@@ -1828,3 +1828,26 @@ img {
 
 
 
+@keyframes arkaFooterSnow {
+  to { transform: translate(24px, 240px); }
+}
+
+@keyframes arkaFooterTrain {
+  from { transform: translateX(-154px); }
+  to { transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .arka-footer-snow {
+    animation: arkaFooterSnow linear infinite;
+    opacity: .65;
+  }
+
+  .arka-footer-train {
+    animation: arkaFooterTrain 24s linear -7s infinite;
+  }
+
+  @media (max-width: 640px) {
+    .arka-footer-train { animation-duration: 12s; }
+  }
+}
