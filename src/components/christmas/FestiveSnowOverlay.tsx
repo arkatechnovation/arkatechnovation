@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
-import { Snowflake, Sparkles } from 'lucide-react';
 import { useChristmasTheme } from './ChristmasContext';
 
 interface Particle {
@@ -27,7 +26,7 @@ const PALETTE = [
 ];
 
 export default function FestiveSnowOverlay() {
-  const { festiveEnabled, toggleFestive } = useChristmasTheme();
+  const { festiveEnabled } = useChristmasTheme();
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -141,35 +140,11 @@ export default function FestiveSnowOverlay() {
     };
   }, [festiveEnabled]);
 
-  return (
-    <>
-      {festiveEnabled && (
-        <canvas
-          ref={canvasRef}
-          aria-hidden="true"
-          className="fixed inset-0 z-[850] pointer-events-none select-none"
-        />
-      )}
-
-      {/* Subtle Editorial Festive Mode Toggle */}
-      <button
-        type="button"
-        onClick={toggleFestive}
-        aria-label={festiveEnabled ? 'Disable Christmas theme effects' : 'Enable Christmas theme effects'}
-        title={festiveEnabled ? 'Christmas Theme: On (click to pause)' : 'Christmas Theme: Off (click to enable)'}
-        className={`fixed bottom-4 left-4 z-[880] inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] shadow-sm backdrop-blur-md transition-all duration-300 cursor-pointer ${
-          festiveEnabled
-            ? 'border-solar/30 bg-white/90 text-[#09090B] hover:border-solar hover:bg-white'
-            : 'border-zinc-200 bg-white/80 text-zinc-500 hover:text-[#09090B] hover:border-zinc-300'
-        }`}
-      >
-        {festiveEnabled ? (
-          <Snowflake className="h-3.5 w-3.5 text-solar animate-spin" style={{ animationDuration: '9s' }} />
-        ) : (
-          <Sparkles className="h-3.5 w-3.5 text-zinc-400" />
-        )}
-        <span className="hidden sm:inline">{festiveEnabled ? 'Holiday Mode' : 'Holiday Off'}</span>
-      </button>
-    </>
-  );
+  return festiveEnabled ? (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className="fixed inset-0 z-[850] pointer-events-none select-none"
+    />
+  ) : null;
 }

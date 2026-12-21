@@ -254,14 +254,14 @@ export default function PortfoliteNav() {
       alt=""
       width={64}
       height={48}
-      className="pointer-events-none absolute left-0 -top-[17%] h-[54%] w-auto -translate-x-[27%] drop-shadow-sm"
+      className="pointer-events-none absolute -left-[6px] -top-[17%] h-[74%] w-auto -translate-x-[27%] drop-shadow-sm"
     />
   );
 
   return (
     <>
       <header className="fixed top-0 inset-x-0 z-[900] font-sans">
-        <FestiveHeaderLights isOverHero={isOverHero} />
+        <FestiveHeaderLights />
         {/* Hardware-accelerated glassmorphic solid background layer */}
         <div
           aria-hidden="true"
@@ -280,7 +280,7 @@ export default function PortfoliteNav() {
         <div className="relative z-10">
           {/* ── Utility Strip (Offices + Contact, collapses smoothly on scroll) ── */}
           <div
-            className="hidden lg:block overflow-hidden transition-[height,opacity] duration-300 ease-out"
+            className={`hidden lg:block overflow-hidden transition-[height,opacity] duration-300 ease-out ${festiveEnabled ? 'bg-[#084538]' : ''}`}
             style={{
               height: solid ? 'var(--scrolled-info-height, 0px)' : 'var(--info-height)',
               opacity: solid ? 'var(--scrolled-info-opacity, 0)' : 1,
@@ -288,11 +288,11 @@ export default function PortfoliteNav() {
           >
             <div
               className={`xl:max-w-[1280px] xl:mx-auto px-4 lg:px-10 h-[var(--info-height)] flex items-center justify-between font-mono text-[9.5px] tracking-[0.08em] uppercase border-b transition-colors duration-300 ${
-                isOverHero ? 'text-white border-white/15' : 'text-zinc-500 border-black/[0.06]'
+                festiveEnabled || isOverHero ? 'text-white border-white/15' : 'text-zinc-500 border-black/[0.06]'
               }`}
             >
               <span className="flex items-center gap-2 min-w-0 pr-4">
-                <MapPin className={`h-3 w-3 shrink-0 ${isOverHero ? 'text-white' : 'text-solar'}`} />
+                <MapPin className={`h-3 w-3 shrink-0 ${festiveEnabled ? 'text-amber-200' : isOverHero ? 'text-white' : 'text-solar'}`} />
                 <span className="truncate">Rayos Business Park, Office No- 202, C-4, Sector 63, Noida, Uttar Pradesh 201301, India</span>
               </span>
               <span className="flex items-center gap-6 shrink-0">

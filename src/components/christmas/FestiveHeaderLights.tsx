@@ -1,77 +1,42 @@
 'use client';
 
-import React from 'react';
 import { useChristmasTheme } from './ChristmasContext';
 
-const BULBS = [
-  { x: 40, y: 9, color: '#E8742C', delay: '0s' },
-  { x: 110, y: 12, color: '#D9A760', delay: '0.6s' },
-  { x: 180, y: 8, color: '#15803D', delay: '1.2s' },
-  { x: 250, y: 12, color: '#DC2626', delay: '0.3s' },
-  { x: 320, y: 9, color: '#E8742C', delay: '0.9s' },
-  { x: 390, y: 12, color: '#D9A760', delay: '1.5s' },
-  { x: 460, y: 8, color: '#15803D', delay: '0.4s' },
-  { x: 530, y: 12, color: '#E8742C', delay: '1.0s' },
-  { x: 600, y: 9, color: '#DC2626', delay: '0.7s' },
-  { x: 670, y: 12, color: '#D9A760', delay: '1.4s' },
-  { x: 740, y: 8, color: '#15803D', delay: '0.2s' },
-  { x: 810, y: 12, color: '#E8742C', delay: '1.1s' },
-  { x: 880, y: 9, color: '#D9A760', delay: '0.5s' },
-  { x: 950, y: 12, color: '#DC2626', delay: '1.3s' },
-  { x: 1020, y: 8, color: '#E8742C', delay: '0.1s' },
-  { x: 1090, y: 12, color: '#D9A760', delay: '0.8s' },
-  { x: 1160, y: 9, color: '#15803D', delay: '1.6s' },
-  { x: 1230, y: 12, color: '#E8742C', delay: '0.3s' },
-  { x: 1300, y: 8, color: '#DC2626', delay: '1.1s' },
-  { x: 1370, y: 12, color: '#D9A760', delay: '0.4s' },
-];
-
-export default function FestiveHeaderLights({ isOverHero = false }: { isOverHero?: boolean }) {
+export default function FestiveHeaderLights() {
   const { festiveEnabled } = useChristmasTheme();
   if (!festiveEnabled) return null;
 
   return (
-    <div
+    <svg
       aria-hidden="true"
-      className="pointer-events-none absolute top-0 inset-x-0 z-20 h-4 overflow-hidden select-none"
+      width="100%"
+      height="24"
+      className="pointer-events-none absolute top-full inset-x-0 -mt-1 z-20"
     >
-      <svg
-        viewBox="0 0 1440 18"
-        preserveAspectRatio="none"
-        className="w-full h-full block"
-      >
-        <defs>
-          <filter id="arka-bulb-glow" x="-80%" y="-80%" width="260%" height="260%">
-            <feGaussianBlur stdDeviation="1.6" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-        </defs>
-
-        {/* Minimalist scalloped metallic wire */}
-        <path
-          d="M0,2 Q70,14 140,2 T280,2 T420,2 T560,2 T700,2 T840,2 T980,2 T1120,2 T1260,2 T1400,2 T1440,5"
-          fill="none"
-          stroke={isOverHero ? 'rgba(255,255,255,0.28)' : 'rgba(9,9,11,0.12)'}
-          strokeWidth="0.9"
-        />
-
-        {/* Twinkling micro-ornament bulbs */}
-        {BULBS.map((b, idx) => (
-          <g key={idx} filter="url(#arka-bulb-glow)">
-            <circle
-              cx={b.x}
-              cy={b.y}
-              r={idx % 3 === 0 ? 2.6 : 2.1}
-              fill={b.color}
-              className="arka-twinkle"
-              style={{ animationDelay: b.delay }}
-            />
-          </g>
-        ))}
-      </svg>
-    </div>
+      <defs>
+        <pattern id="arka-garland" width="180" height="24" patternUnits="userSpaceOnUse">
+          <path d="M0 3Q90 20 180 3" fill="none" stroke="#12513e" strokeWidth="2" />
+          <path fill="#157451" d="M0 4Q9 -1 20 2L15 5 22 9Q10 11 0 4M180 4Q171 -1 160 2L165 5 158 9Q170 11 180 4"/>
+          <path fill="#be1932" d="M0 1a4 4 0 0 1 0 8M180 1a4 4 0 0 0 0 8"/>
+          {['#d5223b', '#ffc44d', '#139c70', '#ffc44d', '#d5223b'].map((color, i) => (
+            <g key={i} transform={`translate(${30 + i * 30} ${11.5 - (i - 2) ** 2 * 0.95})`}>
+              <path d="M-2 0h4v4h-4z" fill="#80562c" />
+              <g className="arka-twinkle" style={{ animationDelay: `-${i * 0.55}s` }}>
+                <circle cy="6" r="6" fill={color} opacity=".18" />
+                {i === 2 ? (
+                  <path d="M0 0L2 4 7 5 3 8 4 13 0 10-4 13-3 8-7 5-2 4Z" fill="#ffd36a" stroke="#b27b22" strokeWidth=".7"/>
+                ) : (
+                  <>
+                    <circle cy="6" r="4" fill={color} stroke="#fff2cd" strokeWidth=".7"/>
+                    <circle cx="-1" cy="5" r="1" fill="white"/>
+                  </>
+                )}
+              </g>
+            </g>
+          ))}
+        </pattern>
+      </defs>
+      <rect width="100%" height="24" fill="url(#arka-garland)" />
+    </svg>
   );
 }
