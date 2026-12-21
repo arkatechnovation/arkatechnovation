@@ -48,6 +48,8 @@ import {
   Newspaper,
 } from 'lucide-react';
 import { NAV, COMPANY } from '../../lib/data';
+import FestiveHeaderLights from '../christmas/FestiveHeaderLights';
+import { useChristmasTheme } from '../christmas/ChristmasContext';
 
 const getNavIcon = (label: string) => {
   switch (label) {
@@ -245,10 +247,21 @@ export default function PortfoliteNav() {
   // Consistent high-contrast frosted glass navigation across the entire site
   const isHome = pathname === '/';
   const isOverHero = false;
+  const { festiveEnabled } = useChristmasTheme();
+  const logoCap = festiveEnabled && (
+    <img
+      src="/arka-santa-hat.svg"
+      alt=""
+      width={64}
+      height={48}
+      className="pointer-events-none absolute left-0 -top-[17%] h-[54%] w-auto -translate-x-[27%] drop-shadow-sm"
+    />
+  );
 
   return (
     <>
       <header className="fixed top-0 inset-x-0 z-[900] font-sans">
+        <FestiveHeaderLights isOverHero={isOverHero} />
         {/* Hardware-accelerated glassmorphic solid background layer */}
         <div
           aria-hidden="true"
@@ -323,9 +336,10 @@ export default function PortfoliteNav() {
                     decoding="async"
                     width={215}
                     height={118}
-                    className="h-full w-auto max-w-full object-contain object-left transition-transform duration-300 group-hover:scale-105 drop-shadow-[0_1px_3px_rgba(0,0,0,0.12)]"
+                    className="h-full w-auto max-w-full object-contain object-left origin-left transition-transform duration-300 group-hover:scale-105 drop-shadow-[0_1px_3px_rgba(0,0,0,0.12)]"
                   />
                 </picture>
+                {logoCap}
               </div>
             </Link>
 
@@ -584,7 +598,7 @@ export default function PortfoliteNav() {
               className="fixed inset-y-0 right-0 w-full max-w-sm bg-white/98 backdrop-blur-2xl z-[950] border-l border-black/[0.08] shadow-2xl flex flex-col lg:hidden text-black font-sans"
             >
               <div className="h-[70px] sm:h-[80px] px-5 flex items-center justify-between border-b border-black/8">
-                <Link to="/" onClick={() => setMobile(false)} className="flex items-center" aria-label="ARKA Technovation Private Limited">
+                <Link to="/" onClick={() => setMobile(false)} className="relative flex items-center" aria-label="ARKA Technovation Private Limited">
                   <img
                     src="/images/logo/arka-logo-black.webp"
                     alt="ARKA Technovation Private Limited"
@@ -594,6 +608,7 @@ export default function PortfoliteNav() {
                     height={132}
                     className="h-11 sm:h-13 w-auto max-w-[240px] object-contain object-left"
                   />
+                  {logoCap}
                 </Link>
                 <button
                   onClick={() => setMobile(false)}

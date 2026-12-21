@@ -1800,5 +1800,31 @@ img {
   animation-play-state: paused !important;
 }
 
+/* ── Seasonal Christmas Twinkle Animation ── */
+@keyframes arkaTwinkle {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+.arka-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: arkaTwinkle 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arka-twinkle {
+    animation: none;
+    opacity: 0.85;
+  }
+}
+
+
 
 

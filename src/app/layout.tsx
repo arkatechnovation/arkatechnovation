@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import '../index.css';
 import SmoothScrollProvider from '@/components/SmoothScrollProvider';
+import { ChristmasThemeProvider } from '@/components/christmas/ChristmasContext';
+import FestiveSnowOverlay from '@/components/christmas/FestiveSnowOverlay';
 import Script from 'next/script';
 
 const BASE_URL = 'https://www.arkatechnovation.com';
@@ -291,7 +293,10 @@ export default function RootLayout({
             gtag('config', 'G-7B39DMT35D');
           `}
         </Script>
-        <SmoothScrollProvider>{children}</SmoothScrollProvider>
+        <ChristmasThemeProvider>
+          <FestiveSnowOverlay />
+          <SmoothScrollProvider>{children}</SmoothScrollProvider>
+        </ChristmasThemeProvider>
       </body>
     </html>
   );

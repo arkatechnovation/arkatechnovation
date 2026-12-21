@@ -5,6 +5,7 @@ import Link from '@/components/Link';
 import { ArrowUp, Phone, Mail, MapPin, Sparkles } from 'lucide-react';
 import { SERVICES, COMPANY, OFFICES } from '../../lib/data';
 import { CircleArrow } from '../ui';
+import FestiveFooterScene from '../christmas/FestiveFooterScene';
 
 export default function PortfoliteFooter() {
   const serviceList = SERVICES.slice(0, 7);
@@ -214,6 +215,9 @@ export default function PortfoliteFooter() {
           </div>
         </div>
       </div>
+
+      {/* ── Festive Winter Skyline ── */}
+      <FestiveFooterScene />
 
       {/* ── Legal Band & Interactive Theme Tester ── */}
       <div className="border-t border-zinc-200 relative z-20 bg-white">
