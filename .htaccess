@@ -1,0 +1,12 @@
+RewriteEngine On
+
+# Match the original path so percent-encoded characters survive the redirect.
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP_HOST} ^arkatechnovation\.com(?::80)?$ [NC]
+RewriteCond %{THE_REQUEST} "^[^ ]+ (/[^? ]*)"
+RewriteRule ^ https://arkatechnovation.com%1 [R=308,L,NE]
+
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP_HOST} ^www\.arkatechnovation\.com(?::80)?$ [NC]
+RewriteCond %{THE_REQUEST} "^[^ ]+ (/[^? ]*)"
+RewriteRule ^ https://www.arkatechnovation.com%1 [R=308,L,NE]
