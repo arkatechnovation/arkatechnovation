@@ -14,6 +14,7 @@ export function getTargetEmail(): string {
 export const TARGET_EMAIL = getTargetEmail();
 
 export interface SendResult {
+  isTest?: boolean;
   success: boolean;
   messageId?: string;
   previewUrl?: string;
@@ -161,7 +162,7 @@ export async function sendFormEmail(payload: FormSubmissionPayload): Promise<Sen
     const info = await transporter.sendMail(mailOptions);
     let previewUrl: string | undefined;
 
-    if (isTest && info) {
+    if (isTest && info && payload.formType !== 'contact') {
       previewUrl = nodemailer.getTestMessageUrl(info) || undefined;
       console.log('────────────────────────────────────────────────────────────────────');
       console.log(`[FORM SUBMISSION RECEIVED] -> Target: ${recipient}`);
@@ -171,18 +172,19 @@ export async function sendFormEmail(payload: FormSubmissionPayload): Promise<Sen
         console.log(`📧 View Live Email Preview (Ethereal): ${previewUrl}`);
       }
       console.log('────────────────────────────────────────────────────────────────────');
-    } else {
+    } else if (!isTest) {
       console.log(`[FORM DISPATCH] Email successfully sent to ${recipient} (Message ID: ${info.messageId})`);
     }
 
     return {
       success: true,
+      isTest,
       messageId: info.messageId,
       previewUrl,
       recipient,
     };
   } catch (error: any) {
-    console.error('[MAILER ERROR] Failed to send form email:', error);
+    console.error('[MAILER ERROR] Failed to send form email:', payload.formType === 'contact' ? error?.code : error);
     return {
       success: false,
       recipient,

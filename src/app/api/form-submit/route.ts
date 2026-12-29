@@ -1,16 +1,25 @@
 import { NextResponse } from 'next/server';
+import { submitContact } from '@/lib/contact-delivery';
 import { sendFormEmail, getTargetEmail } from '@/lib/mailer';
 import type { FormSubmissionPayload } from '@/lib/email-templates';
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json({ success: false, error: 'Invalid request.' }, { status: 400 });
+    }
 
     // 1. Spam bot protection via honeypot
     if (body._gotcha || body.fax_number || body.honeypot) {
+      if (body.formType === 'contact') {
+        return NextResponse.json({ success: false, error: 'Invalid submission.' }, { status: 400 });
+      }
       console.warn('[SPAM BOT BLOCKED] Honeypot triggered.');
       return NextResponse.json({ success: true, message: 'Received' });
     }
+
+    if (body.formType === 'contact') return await submitContact(body, req.headers);
 
     // 2. Input validation
     const name = (body.name || '').trim();

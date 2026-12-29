@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { availableServices, contactError } from '../lib/contact';
 import { motion } from 'framer-motion';
 import { Phone, Mail, MapPin, Send, CheckCircle2, Sparkles, Clock, ShieldCheck, ArrowRight, Loader2, AlertCircle } from 'lucide-react';
 import PortfoliteNav from '../components/portfolite/PortfoliteNav';
@@ -20,15 +21,7 @@ export default function PortfoliteContact() {
     message: '',
   });
 
-  const availableServices = [
-    'SEO, GEO & AEO Services',
-    'Full-Stack Web & Next.js 15',
-    'Custom CRM & Cloud ERP',
-    'Corporate Film Production',
-    'Corporate World News & PR',
-    'Performance Paid Ads & Media',
-    'Technical Support & Retainer',
-  ];
+  const attempt = useRef<{ fields: string; id: string } | null>(null);
 
   // Auto-detect service from URL params if available (e.g. /contact?service=crm)
   useEffect(() => {
@@ -52,24 +45,33 @@ export default function PortfoliteContact() {
     );
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (isSubmitting) return;
+    const contact = {
+      ...form,
+      services: selectedServices,
+      pageUrl: window.location.href,
+      campaign: new URLSearchParams(window.location.search).get('utm_campaign') || '',
+      _gotcha: new FormData(e.currentTarget).get('_gotcha'),
+    };
+    const error = contactError(contact);
+    if (error) return setErrorMessage(error);
     setIsSubmitting(true);
     setErrorMessage('');
 
     try {
+      const fields = JSON.stringify(contact);
+      if (attempt.current?.fields !== fields) {
+        attempt.current = { fields, id: crypto.randomUUID() };
+      }
       const res = await fetch('/api/form-submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           formType: 'contact',
-          name: form.name,
-          email: form.email,
-          phone: form.phone,
-          company: form.company,
-          services: selectedServices,
-          message: form.message,
-          pageUrl: typeof window !== 'undefined' ? window.location.href : '/contact',
+          ...contact,
+          submissionId: attempt.current.id,
         }),
       });
 
